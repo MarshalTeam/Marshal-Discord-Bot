@@ -21,4 +21,9 @@ async def on_ready():
 async def ping(ctx):
     await ctx.send('Pong! 🏓')
 
+tekst = "spierdalaj"
+
+@bot.command()
+async def wiadomość(ctx):
+    await ctx.send(tekst)
 bot.run(TOKEN)
