@@ -4,6 +4,7 @@ import os
 
 WARNINGS_FILE = "database/warns.json"
 
+# Loads warning data and converts stored IDs to integers
 def load_warnings():
     try:
         with open(WARNINGS_FILE, "r", encoding="utf-8") as warns_file:
@@ -19,6 +20,7 @@ def load_warnings():
 
 
 
+# Saves warning data to its JSON file
 def save_warnings():
     with open(WARNINGS_FILE, "w", encoding="utf-8") as warns_file:
         json.dump(warnings, warns_file, ensure_ascii=False, indent=2)
@@ -26,12 +28,14 @@ def save_warnings():
 warnings = load_warnings()
 
 
+# Saves reminders after validating the existing JSON file
 def save_reminders(reminders):
     load_reminders()
     with open("database/reminders.json", "w", encoding="utf-8") as file:
         json.dump(reminders, file, indent=4, ensure_ascii=False)
 
 
+# Loads reminders and rejects malformed or unexpected data
 def load_reminders():
     if not os.path.exists("database/reminders.json"):
         return []
@@ -50,6 +54,7 @@ def load_reminders():
         raise
 
 
+# Loads server economy data from JSON
 def load_economy():
     try:
         with open("database/economy.json", "r") as file:
@@ -59,10 +64,12 @@ def load_economy():
     except FileNotFoundError:
         return {}
 
+# Saves server economy data to JSON
 def save_economy(economy):
     with open("database/economy.json", "w") as file:
         json.dump(economy, file, indent=4)
 
+# Adds coins to a member's server balance
 def add_coins(guild_id, user_id, amount):
     economy = load_economy()
     user_id = str(user_id)
@@ -77,6 +84,7 @@ def add_coins(guild_id, user_id, amount):
     economy[guild_id][user_id] += amount
     save_economy(economy)
 
+# Loads command cooldown timestamps from JSON
 def load_cooldowns():
     try:
         with open("database/cooldowns.json", "r") as file:
@@ -87,6 +95,7 @@ def load_cooldowns():
         return {}
 
 
+# Saves command cooldown timestamps to JSON
 def save_cooldowns(cooldowns):
     with open("database/cooldowns.json", "w") as file:
         json.dump(cooldowns, file, indent=4)

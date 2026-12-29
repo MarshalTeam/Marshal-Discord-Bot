@@ -8,6 +8,7 @@ from discord.ext import commands
 from utils.database import load_reminders, save_reminders
 
 
+# Checks for expired reminders and delivers them by direct message
 async def check_reminders(bot):
     await bot.wait_until_ready()
 
@@ -54,10 +55,12 @@ async def check_reminders(bot):
         await asyncio.sleep(5)
 
 
+# Groups reminder commands
 class Reminders(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
+    # Stores a reminder for the requested delay
     @commands.hybrid_command(name="remind", description="Reminds you with reason after chosen time")
     async def remind(self, ctx, time: str, *, reason: str):
 

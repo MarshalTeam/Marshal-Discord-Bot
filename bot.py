@@ -19,9 +19,11 @@ intents = discord.Intents.default()
 intents.message_content = True
 
 
+# Creates the bot with the m! prefix and configured intents
 bot = commands.Bot(command_prefix='m!', intents=intents, help_command=None)
 
 
+# Loads all command cogs and starts reminder checks
 @bot.event
 async def setup_hook():
     await bot.add_cog(Utility(bot))
@@ -32,6 +34,7 @@ async def setup_hook():
     asyncio.create_task(check_reminders(bot))
 
 
+# Activity messages shown during status rotation
 statuses = [
     "try /help",
     "vote for me on top.gg",
@@ -43,6 +46,7 @@ statuses = [
 status_index = 0
 
 
+# Rotates the bot's activity every 10 minutes
 @tasks.loop(seconds=600)
 async def change_status():
     global status_index
@@ -57,6 +61,7 @@ async def change_status():
         status_index = 0
 
 
+# Syncs application commands and starts activity rotation
 @bot.event
 async def on_ready():
     synced = await bot.tree.sync()
@@ -68,7 +73,7 @@ async def on_ready():
     print(f"Synchronized {len(synced)} commands.")
 
 
-# mowi bledy
+# Handles command errors and reports unknown commands
 @bot.event
 async def on_command_error(ctx, error):
     error_text = (
@@ -87,6 +92,7 @@ async def on_command_error(ctx, error):
         print(f"Error: {error}")
 
 
+# Responds to direct mentions and processes prefix commands
 @bot.event
 async def on_message(message):
     if message.author.bot:

@@ -9,6 +9,7 @@ from discord.ext import commands
 from utils.database import add_coins, load_cooldowns, load_economy, save_cooldowns, save_economy
 
 
+# Defines available cooking rewards and cooldowns
 PRODUCTS_TO_COOK = {
     "Hamburger": {"reward": 35, "cooldown": 35},
     "Pizza": {"reward": 50, "cooldown": 45},
@@ -18,10 +19,12 @@ PRODUCTS_TO_COOK = {
 }
 
 
+# Groups the server economy commands
 class Economy(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
+    # Cooks a random item and awards its coin reward
     @commands.hybrid_command(name="cook", description="Allows you to cook food and earn money")
     @commands.guild_only()
     async def cook(self, ctx):
@@ -65,6 +68,7 @@ class Economy(commands.Cog):
             f"You earned: **{reward} coins**"
         ))
 
+    # Transfers coins to another server member
     @commands.hybrid_command(name="donate", description="Donate coins to another user")
     @commands.guild_only()
     async def donate(self, ctx, member: discord.Member, amount: int):
@@ -100,6 +104,7 @@ class Economy(commands.Cog):
         await ctx.send(f"Successfully donated **{amount} coins** to {member.mention}!")
 
 
+    # Displays member balances with interactive pages
     @commands.hybrid_command(name="leaderboard", description="Shows the server economy leaderboard")
     @commands.guild_only()
     async def leaderboard(self, ctx):
@@ -167,6 +172,7 @@ class Economy(commands.Cog):
         )
         view.add_item(next_button)
 
+        # Moves the leaderboard to its next page
         async def next_callback(interaction: discord.Interaction):
             nonlocal page
 
@@ -196,6 +202,7 @@ class Economy(commands.Cog):
 
         next_button.callback = next_callback
 
+        # Moves the leaderboard to its previous page
         async def previous_callback(interaction: discord.Interaction):
             nonlocal page
 
@@ -224,6 +231,7 @@ class Economy(commands.Cog):
 
         previous_button.callback = previous_callback
 
+        # Disables the page buttons after the view expires
         async def on_timeout():
             previous_button.disabled = True
             next_button.disabled = True

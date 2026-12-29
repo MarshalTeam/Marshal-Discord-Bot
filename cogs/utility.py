@@ -6,10 +6,12 @@ from discord.ext import commands
 wersja = "not released yet."
 
 
+# Groups general utility commands
 class Utility(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
+    # Displays the current bot version
     @commands.hybrid_command(name="version", description="Displays the bot version")
     async def version(self, ctx):
         version_text = f"Current Version of {self.bot.user.name} - {wersja}"
@@ -27,6 +29,7 @@ class Utility(commands.Cog):
 
 
     # help komenda z embedem
+    # Lists the available commands and invite link
     @commands.hybrid_command(name="help", description="Shows the list of commands")
     async def help(self, ctx):
         help_text = (
@@ -63,6 +66,7 @@ class Utility(commands.Cog):
         view.add_item(invite_button)
         await ctx.send(embed=embed, view=view)
 
+    # Displays the bot's related links
     @commands.hybrid_command(name="links", description="Shows every link connected to the bot")
     async def links(self, ctx):
         links_text = (

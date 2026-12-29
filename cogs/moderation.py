@@ -6,10 +6,12 @@ from discord.ext import commands
 from utils.database import save_warnings, warnings
 
 
+# Groups the member moderation commands
 class Moderation(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
+    # Applies a timeout to a member
     @commands.hybrid_command(name="mute", description="Mute members.")
     async def mute(self, ctx: commands.Context, member: discord.Member, duration: str, reason: str = "No reason provided."):
         if not ctx.author.guild_permissions.moderate_members:
@@ -56,6 +58,7 @@ class Moderation(commands.Cog):
 
 
 
+    # Removes a member's active timeout
     @commands.hybrid_command(name="unmute", description="Unmute members.")
     async def unmute(self, ctx: commands.Context, member: discord.Member, reason: str = "No reason provided."):
         if not ctx.author.guild_permissions.moderate_members:
@@ -67,6 +70,7 @@ class Moderation(commands.Cog):
         await member.timeout(None, reason=reason)
         await ctx.send(f"{member.mention} has been unmuted\n Reason: {reason}")
 
+    # Records a warning for a member
     @commands.hybrid_command(name="warn", description="Warns chosen member.")
     async def warn(self, ctx: commands.Context, member: discord.Member, reason: str = "No reason provided."):
         if not ctx.author.guild_permissions.moderate_members:
@@ -87,6 +91,7 @@ class Moderation(commands.Cog):
         embed.set_footer(text=f"Marshal - {member.name} warned", icon_url=self.bot.user.display_avatar.url)
         await ctx.send(embed=embed)
 
+    # Displays the stored warnings for a member
     @commands.hybrid_command(name="warns", description="Displays every warn of chosen member.")
     async def warns(self, ctx: commands.Context, member: discord.Member):
         guild_warnings = warnings.get(ctx.guild.id, {})
