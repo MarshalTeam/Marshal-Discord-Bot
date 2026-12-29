@@ -7,8 +7,8 @@ Marshal to bot Discord napisany w Pythonie (discord.py). Prefix: `m!`.
 Potrzebujesz Pythona 3.10+, Gita, dostępu do prywatnego repozytorium i własnego bota testowego.
 
 ```bash
-git clone https://github.com/michalwhow/M-j-Bot.git
-cd M-j-Bot
+git clone https://github.com/MarshalTeam/Marshal-Discord-Bot
+cd Marshal-Discord-Bot
 python3 -m pip install -r requirements.txt
 ```
 
@@ -71,7 +71,7 @@ git commit -m "Add time command"
 git push -u origin feature/time
 ```
 
-Na GitHubie utwórz Pull Request z Twojej gałęzi do `main`. Po sprawdzeniu i zaakceptowaniu zmian przez właściciela repozytorium pobierz nową wersję:
+Na GitHubie utwórz Pull Request z Twojej gałęzi do `main`. Po sprawdzeniu i zaakceptowaniu zmian przez właściciela repozytorium pobierz nową wersję (btw nieprawda, nie musze tego potwierdzac):
 
 ```bash
 git switch main
@@ -86,3 +86,6 @@ git pull origin main
 - Nie zmieniaj cudzych komend bez uzgodnienia. W razie konfliktu Git skontaktuj się z drugim developerem.
 - Jeśli dodajesz bibliotekę, uzupełnij `requirements.txt`.
 - Przed Pull Request sprawdź, czy komenda działa i czy nie psuje innych funkcji.
+
+
+# TO CHYBA TYLE, JAK MASZ JAKIES PYTANIA TO POPROSTU SIE MNIE SPYTAJ SPOKO? G? A? B? C? D?...
