@@ -1,3 +1,4 @@
+import random
 import os
 import discord
 from discord.ext import commands
@@ -32,4 +33,16 @@ wersja = "6.7.0"
 @bot.command()
 async def version(ctx):
     await ctx.send(wersja)
+
+@bot.command()
+async def dice(ctx):
+    wynik = random.randint(1, 100)
+    await ctx.send(wynik)
+
+    number = int(input("choose a number between 1 and 100"))
+    wynik = random.randint(1, 100)
+    if number == wynik:
+        await ctx.send("You chose the right number!")
+    else:
+        await ctx.send(f"You chose the wrong number! The correct number was {wynik}.")
 bot.run(TOKEN)
