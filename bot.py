@@ -1,122 +1,119 @@
-import random
+import asyncio
 import os
+
 import discord
-from discord.ext import commands
+from discord.ext import commands, tasks
 from dotenv import load_dotenv
 
-# Ładowanie tokenu z pliku .env
+from cogs.economy import Economy
+from cogs.fun import Fun
+from cogs.moderation import Moderation
+from cogs.reminders import Reminders, check_reminders
+from cogs.utility import Utility
+
+
 load_dotenv()
 TOKEN = os.getenv('DISCORD_TOKEN')
 
-# Konfiguracja uprawnień (intents)
 intents = discord.Intents.default()
 intents.message_content = True
 
+
+class MarshalBot(commands.Bot):
+    async def setup_hook(self):
+        asyncio.create_task(check_reminders(bot))
+
+
 bot = commands.Bot(command_prefix='m!', intents=intents, help_command=None)
+
+
+@bot.event
+async def setup_hook():
+    await bot.add_cog(Utility(bot))
+    await bot.add_cog(Moderation(bot))
+    await bot.add_cog(Fun(bot))
+    await bot.add_cog(Reminders(bot))
+    await bot.add_cog(Economy(bot))
+
+
+statuses = [
+    "try /help",
+    "vote for me on top.gg",
+    "thanks for using me",
+    "helping servers",
+    "marshal? is that music band?"
+]
+
+status_index = 0
+
+
+@tasks.loop(seconds=600)
+async def change_status():
+    global status_index
+
+    await bot.change_presence(
+        activity=discord.Game(name=statuses[status_index])
+    )
+
+    status_index += 1
+
+    if status_index >= len(statuses):
+        status_index = 0
+
 
 @bot.event
 async def on_ready():
-    print(f'Bot {bot.user.name} jest już online!')
+    synced = await bot.tree.sync()
 
-@bot.command()
-async def ping(ctx):
-    await ctx.send('Pong! 🏓')
+    if not change_status.is_running():
+        change_status.start()
 
-tekst = "hello!"
-
-@bot.command()
-async def test(ctx):
-    await ctx.send(tekst)
+    print(f"{bot.user.name} has been enabled.")
+    print(f"Synchronized {len(synced)} commands.")
 
 
-wersja = "6.7.0"
-
-@bot.command()
-async def version(ctx):
-    await ctx.send(wersja)
-
-@bot.command()
-async def dice(ctx):
-    wynik = random.randint(1, 100)
-    await ctx.send(wynik)
-
-
-@bot.command()
-async def help(ctx):
-    embed = discord.Embed(
-        title="📚 help center",
-        description="modslist: !ping, !test, !version, !dice, !guess, !rules",
-        color=discord.Color.blue()
-
+# mowi bledy
+@bot.event
+async def on_command_error(ctx, error):
+    error_text = (
+        f"There's no command called `{ctx.invoked_with}`"
     )
+    if isinstance(error, commands.CommandNotFound):
+        embed = discord.Embed(
+            title="🔴 Invalid Command",
+            description=error_text,
+            color=discord.Color.brand_red()
+        )
+        embed.set_footer(text="Marshal - Invalid Command", icon_url=bot.user.display_avatar.url)
+        await ctx.send(embed=embed)
 
-    embed.add_field(
-        name="!ping",
-        value="Answers with 'Pong!'.",
-        inline=False
-    )
-
-    embed.add_field(
-        name="!dice",
-        value="chooses random number from 1 to 100.",
-        inline=False
-    )
-
-    embed.add_field(
-        name="!test",
-        value="Sends test message.",
-        inline=False
-    )
-
-    embed.add_field(
-        name="!rules",
-        value="Displays the server rules.",
-        inline=False
-    )
-
-    embed.set_footer(text="My bot - Help")
-
-
-    await ctx.send(embed=embed)
-
-
-
-@bot.command()
-async def guess(ctx, number: int):
-    wynik = random.randint(1, 100)
-    if number == wynik:
-        await ctx.send("Congrats! You guessed the number!")
     else:
-        await ctx.send(f"Sorry, the number was {wynik}")
+        print(f"Error: {error}")
 
-@bot.command()
-async def rules(ctx):
-    embed = discord.Embed(
-        title="📜 Rules",
-        description="Here are the rules of the server:",
-        color=discord.Color.blue()
+
+@bot.event
+async def on_message(message):
+    if message.author.bot:
+        return
+
+    text_idk = (
+        "# hi! <:MarshalWave:1570572904234483812>\n"
+        "I'm **Marshal**, Discord bot with fun, useful, moderation, quality-life tools.\n\n"
+        "-#     Prefix: `m!`\n"
+        "-#     Developed by: <@1445793411197304935>\n\n"
+        " Use `m!help` to see my commands and `m!links` for links."
+
     )
+    if bot.user in message.mentions and message.reference is None:
+        embed = discord.Embed(
+            title="",
+            description=text_idk,
+            color=discord.Color(0x5A5A5A)
+        )
+        embed.set_footer(text=f"Marshal -  Welcome", icon_url=bot.user.display_avatar.url)
+        await message.channel.send(embed=embed)
 
-    embed.add_field(
-        name="Rule 1",
-        value="test rule 1",
-        inline=False
-    )
+    await bot.process_commands(message)
 
-    embed.add_field(
-        name="Rule 2",
-        value="test rule 2",
-        inline=False
-    )
-
-    embed.add_field(
-        name="Rule 3",
-        value="test rule 3",
-        inline=False
-    )
-
-    embed.set_footer(text="My bot - Rules")
-
-    await ctx.send(embed=embed)
 
 bot.run(TOKEN)
