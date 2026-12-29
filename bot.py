@@ -19,11 +19,6 @@ intents = discord.Intents.default()
 intents.message_content = True
 
 
-class MarshalBot(commands.Bot):
-    async def setup_hook(self):
-        asyncio.create_task(check_reminders(bot))
-
-
 bot = commands.Bot(command_prefix='m!', intents=intents, help_command=None)
 
 
@@ -34,6 +29,7 @@ async def setup_hook():
     await bot.add_cog(Fun(bot))
     await bot.add_cog(Reminders(bot))
     await bot.add_cog(Economy(bot))
+    asyncio.create_task(check_reminders(bot))
 
 
 statuses = [
@@ -116,4 +112,5 @@ async def on_message(message):
     await bot.process_commands(message)
 
 
-bot.run(TOKEN)
+if __name__ == "__main__":
+    bot.run(TOKEN)

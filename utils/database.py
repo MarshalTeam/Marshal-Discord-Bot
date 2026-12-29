@@ -27,6 +27,7 @@ warnings = load_warnings()
 
 
 def save_reminders(reminders):
+    load_reminders()
     with open("database/reminders.json", "w", encoding="utf-8") as file:
         json.dump(reminders, file, indent=4, ensure_ascii=False)
 
@@ -42,11 +43,11 @@ def load_reminders():
             if isinstance(data, list):
                 return data
 
-            return []
+            raise ValueError("reminders.json must contain a JSON list")
 
     except json.JSONDecodeError:
         print("Error: reminders.json contains invalid JSON!")
-        return []
+        raise
 
 
 def load_economy():
