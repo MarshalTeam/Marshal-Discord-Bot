@@ -12,7 +12,7 @@ TOKEN = os.getenv('DISCORD_TOKEN')
 intents = discord.Intents.default()
 intents.message_content = True
 
-bot = commands.Bot(command_prefix='!', intents=intents, help_command=None)
+bot = commands.Bot(command_prefix='m!', intents=intents, help_command=None)
 
 @bot.event
 async def on_ready():
@@ -45,7 +45,7 @@ async def dice(ctx):
 async def help(ctx):
     embed = discord.Embed(
         title="📚 help center",
-        description="modslist: !ping, !test, !version, !dice, !guess",
+        description="modslist: !ping, !test, !version, !dice, !guess, !rules",
         color=discord.Color.blue()
 
     )
@@ -65,6 +65,12 @@ async def help(ctx):
     embed.add_field(
         name="!test",
         value="Sends test message.",
+        inline=False
+    )
+
+    embed.add_field(
+        name="!rules",
+        value="Displays the server rules.",
         inline=False
     )
 
