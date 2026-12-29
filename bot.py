@@ -40,11 +40,10 @@ async def dice(ctx):
     await ctx.send(wynik)
 
 @bot.command()
-async def guess(ctx):
-    number = int(input("choose a number between 1 and 100"))
+async def guess(ctx, number: int):
     wynik = random.randint(1, 100)
     if number == wynik:
-        await ctx.send("You chose the right number!")
+        await ctx.send("Congrats! You guessed the number!")
     else:
-        await ctx.send(f"You chose the wrong number! The correct number was {wynik}.")
+        await ctx.send(f"Sorry, the number was {wynik}")
 bot.run(TOKEN)
