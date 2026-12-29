@@ -39,6 +39,8 @@ async def dice(ctx):
     wynik = random.randint(1, 100)
     await ctx.send(wynik)
 
+@bot.command()
+async def guess(ctx):
     number = int(input("choose a number between 1 and 100"))
     wynik = random.randint(1, 100)
     if number == wynik:
