@@ -12,7 +12,7 @@ TOKEN = os.getenv('DISCORD_TOKEN')
 intents = discord.Intents.default()
 intents.message_content = True
 
-bot = commands.Bot(command_prefix='!', intents=intents)
+bot = commands.Bot(command_prefix='!', intents=intents, help_command=None)
 
 @bot.event
 async def on_ready():
@@ -39,6 +39,19 @@ async def dice(ctx):
     wynik = random.randint(1, 100)
     await ctx.send(wynik)
 
+
+@bot.command()
+async def help(ctx):
+    embed = discord.Embed(
+        title="📚 help center",
+        description="modslist: !ping, !test, !version, !dice, !guess",
+        color=discord.Color.blue()
+    )
+
+    await ctx.send(embed=embed)
+
+
+
 @bot.command()
 async def guess(ctx, number: int):
     wynik = random.randint(1, 100)
@@ -46,4 +59,7 @@ async def guess(ctx, number: int):
         await ctx.send("Congrats! You guessed the number!")
     else:
         await ctx.send(f"Sorry, the number was {wynik}")
+
+
+
 bot.run(TOKEN)
