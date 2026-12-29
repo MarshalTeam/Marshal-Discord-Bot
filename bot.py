@@ -26,4 +26,10 @@ tekst = "spierdalaj"
 @bot.command()
 async def wiadomość(ctx):
     await ctx.send(tekst)
+
+version = "6.7.0"
+
+@bot.command()
+async def wersja(ctx):
+    await ctx.send(version)
 bot.run(TOKEN)
