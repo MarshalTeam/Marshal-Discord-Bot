@@ -21,15 +21,15 @@ async def on_ready():
 async def ping(ctx):
     await ctx.send('Pong! 🏓')
 
-tekst = "spierdalaj"
+tekst = "hello!"
 
 @bot.command()
-async def wiadomość(ctx):
+async def test(ctx):
     await ctx.send(tekst)
 
-version = "6.7.0"
+wersja = "6.7.0"
 
 @bot.command()
-async def wersja(ctx):
-    await ctx.send(version)
+async def version(ctx):
+    await ctx.send(wersja)
 bot.run(TOKEN)
