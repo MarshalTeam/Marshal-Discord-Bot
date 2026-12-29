@@ -88,7 +88,7 @@ async def rules(ctx):
     embed = discord.Embed(
         title="📜 Rules",
         description="Here are the rules of the server:",
-        color=discord.Color.green()
+        color=discord.Color.blue()
     )
 
     embed.add_field(
