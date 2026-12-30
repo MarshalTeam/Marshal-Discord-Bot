@@ -1,5 +1,5 @@
 import random
-
+import discord
 from discord.ext import commands
 
 
@@ -60,3 +60,42 @@ class Fun(commands.Cog):
             return await ctx.send("Use +, -, * or / as the operation.")
 
         await ctx.send(str(result))
+    
+    @commands.hybrid_command(name="roast", description="Roasts the chosen person.")
+    async def roast(self, ctx, member_a: discord.Member, member_b: discord.Member):
+        
+        if member_a == member_b:
+            await ctx.send(f"Bro, are you serious right now? Don't commit suicide. Get help.")
+            return
+        
+        answers_b = [
+    "are rivals",
+    "lost a game to them",
+    "got ragebaited by them",
+    "are dumb",
+    "ate their food",
+    "are feeling silly",
+    "have nothing better to do"
+    ]
+        
+        answers_a = [
+    "Your brain is still buffering",
+    "Even Internet Explorer is faster than you",
+    "Your last brain cell is on vacation",
+    "You have the reaction time of a loading screen",
+    "Even autocorrect gave up on you",
+    "Your strategy needs a software update",
+    "You're the reason tutorials have tutorials",
+    "Your common sense is currently offline",
+    "You could lose a game of solitaire",
+    "Your skill level is still in early access"
+    ]
+        
+
+
+    
+        chosen_a = random.choice(answers_a)
+        chosen_b = random.choice(answers_b)
+        await ctx.send(f'{member_a.mention} says "{chosen_a}" to {member_b.mention} because they {chosen_b}.')
+
+

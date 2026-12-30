@@ -44,8 +44,9 @@ class Utility(commands.Cog):
             "**m!warns <member>** - Checks every warn of chosen member.\n\n"
             "__Fun__:\n"
             "\n**m!dice <max number>** - Chooses random number from 1 to chosen number."
-            "**m!calc <number> <sign> <number>** - Calculates numbers.\n\n"
-            "__No Category__:\n"
+            "**m!calc <number> <sign> <number>** - Calculates numbers.\n"
+            "**m!roast <member_roasting> <member_roasted>** - Roasts people.\n\n"
+            "__Utility__:\n"
             "\n**m!remind <time> <reason** - Reminds you after chosen time"
         )
 
