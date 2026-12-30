@@ -207,10 +207,11 @@ class Economy(commands.Cog):
             nonlocal page
 
             if interaction.user.id != ctx.author.id:
-                        await interaction.response.send_message(
-                            "Only the user who opened this leaderboard can use these buttons!",
-                            ephemeral=True
-                        )
+                await interaction.response.send_message(
+                    "Only the user who opened this leaderboard can use these buttons!",
+                    ephemeral=True
+                )
+                return
 
             if page <= 1:
                 await interaction.response.send_message(

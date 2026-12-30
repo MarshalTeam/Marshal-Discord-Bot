@@ -20,18 +20,18 @@ intents.message_content = True
 
 
 # Creates the bot with the m! prefix and configured intents
-bot = commands.Bot(command_prefix='m!', intents=intents, help_command=None)
+class MarshalBot(commands.Bot):
+    # Loads all command cogs and starts reminder checks during client setup
+    async def setup_hook(self):
+        await self.add_cog(Utility(self))
+        await self.add_cog(Moderation(self))
+        await self.add_cog(Fun(self))
+        await self.add_cog(Reminders(self))
+        await self.add_cog(Economy(self))
+        self.reminder_task = asyncio.create_task(check_reminders(self))
 
 
-# Loads all command cogs and starts reminder checks
-@bot.event
-async def setup_hook():
-    await bot.add_cog(Utility(bot))
-    await bot.add_cog(Moderation(bot))
-    await bot.add_cog(Fun(bot))
-    await bot.add_cog(Reminders(bot))
-    await bot.add_cog(Economy(bot))
-    asyncio.create_task(check_reminders(bot))
+bot = MarshalBot(command_prefix='m!', intents=intents, help_command=None)
 
 
 # Activity messages shown during status rotation

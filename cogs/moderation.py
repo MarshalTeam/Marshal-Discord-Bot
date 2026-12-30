@@ -1,4 +1,5 @@
 import datetime
+import re
 
 import discord
 from discord.ext import commands
@@ -13,6 +14,7 @@ class Moderation(commands.Cog):
 
     # Applies a timeout to a member
     @commands.hybrid_command(name="mute", description="Mute members.")
+    @commands.guild_only()
     async def mute(self, ctx: commands.Context, member: discord.Member, duration: str, reason: str = "No reason provided."):
         if not ctx.author.guild_permissions.moderate_members:
             embed = discord.Embed(
@@ -22,6 +24,7 @@ class Moderation(commands.Cog):
             )
             embed.set_footer(text="Marshal - Invalid Command", icon_url=self.bot.user.display_avatar.url)
             await ctx.send(embed=embed)
+            return
 
         if member.top_role >= ctx.me.top_role:
             embed = discord.Embed(
@@ -30,17 +33,18 @@ class Moderation(commands.Cog):
                 color=discord.Color(0xDD2E44)
             )
             await ctx.send(embed=embed)
+            return
 
-        if "s" in duration:
-            mute_time = datetime.timedelta(seconds=int(duration.replace("s", "")))
-        elif "m" in duration:
-            mute_time = datetime.timedelta(minutes=int(duration.replace("m", "")))
-        elif "h" in duration:
-            mute_time = datetime.timedelta(hours=int(duration.replace("h", "")))
-        elif "d" in duration:
-            mute_time = datetime.timedelta(days=int(duration.replace("d", "")))
-        else:
+        match = re.fullmatch(r"(\d+)([smhd])", duration.casefold())
+        if not match:
             return await ctx.send("Use 's' for seconds, 'm' for minutes, 'h' for hours, or 'd' for days!")
+
+        amount = int(match.group(1))
+        unit = match.group(2)
+        scale = {"s": 1, "m": 60, "h": 3600, "d": 86400}[unit]
+        if amount <= 0 or amount * scale > 28 * 86400:
+            return await ctx.send("Choose a duration between 1 second and 28 days.")
+        mute_time = datetime.timedelta(seconds=amount * scale)
 
         await member.timeout(mute_time, reason=reason)
 
@@ -60,6 +64,7 @@ class Moderation(commands.Cog):
 
     # Removes a member's active timeout
     @commands.hybrid_command(name="unmute", description="Unmute members.")
+    @commands.guild_only()
     async def unmute(self, ctx: commands.Context, member: discord.Member, reason: str = "No reason provided."):
         if not ctx.author.guild_permissions.moderate_members:
             return await ctx.send("You don't have permission to use this command!")
@@ -72,6 +77,7 @@ class Moderation(commands.Cog):
 
     # Records a warning for a member
     @commands.hybrid_command(name="warn", description="Warns chosen member.")
+    @commands.guild_only()
     async def warn(self, ctx: commands.Context, member: discord.Member, reason: str = "No reason provided."):
         if not ctx.author.guild_permissions.moderate_members:
             return await ctx.send("You don't have permission to use this command!")
@@ -93,6 +99,7 @@ class Moderation(commands.Cog):
 
     # Displays the stored warnings for a member
     @commands.hybrid_command(name="warns", description="Displays every warn of chosen member.")
+    @commands.guild_only()
     async def warns(self, ctx: commands.Context, member: discord.Member):
         guild_warnings = warnings.get(ctx.guild.id, {})
         user_warnings = guild_warnings.get(member.id, [])

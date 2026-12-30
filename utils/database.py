@@ -1,14 +1,44 @@
 import json
 import os
+import tempfile
+from pathlib import Path
 
 
-WARNINGS_FILE = "database/warns.json"
+DATABASE_DIR = Path(__file__).resolve().parent.parent / "database"
+WARNINGS_FILE = DATABASE_DIR / "warns.json"
+REMINDERS_FILE = DATABASE_DIR / "reminders.json"
+ECONOMY_FILE = DATABASE_DIR / "economy.json"
+COOLDOWNS_FILE = DATABASE_DIR / "cooldowns.json"
+
+
+def _load_json(path, default):
+    try:
+        with path.open("r", encoding="utf-8") as file:
+            return json.load(file)
+    except FileNotFoundError:
+        return default
+
+
+def _save_json(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    # Replace atomically so a crash cannot leave a half-written JSON file.
+    fd, temporary_path = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as file:
+            json.dump(data, file, ensure_ascii=False, indent=4)
+            file.flush()
+            os.fsync(file.fileno())
+        os.replace(temporary_path, path)
+    finally:
+        if os.path.exists(temporary_path):
+            os.unlink(temporary_path)
 
 # Loads warning data and converts stored IDs to integers
 def load_warnings():
     try:
-        with open(WARNINGS_FILE, "r", encoding="utf-8") as warns_file:
-            data = json.load(warns_file)
+        data = _load_json(WARNINGS_FILE, {})
+        if not isinstance(data, dict):
+            raise ValueError("warns.json must contain a JSON object")
         loaded = {}
         for guild_id, members in data.items():
             loaded[int(guild_id)] = {}
@@ -22,43 +52,41 @@ def load_warnings():
 
 # Saves warning data to its JSON file
 def save_warnings():
-    with open(WARNINGS_FILE, "w", encoding="utf-8") as warns_file:
-        json.dump(warnings, warns_file, ensure_ascii=False, indent=2)
+    _save_json(WARNINGS_FILE, warnings)
 
 warnings = load_warnings()
 
 
 # Saves reminders after validating the existing JSON file
 def save_reminders(reminders):
-    load_reminders()
-    with open("database/reminders.json", "w", encoding="utf-8") as file:
-        json.dump(reminders, file, indent=4, ensure_ascii=False)
+    if not isinstance(reminders, list):
+        raise ValueError("reminders must be a list")
+    _save_json(REMINDERS_FILE, reminders)
 
 
 # Loads reminders and rejects malformed or unexpected data
 def load_reminders():
-    if not os.path.exists("database/reminders.json"):
-        return []
+    data = _load_json(REMINDERS_FILE, [])
+    if isinstance(data, list):
+        return data
 
-    try:
-        with open("database/reminders.json", "r", encoding="utf-8") as file:
-            data = json.load(file)
+    # Older/broken delete_reminder versions could persist a single reminder object.
+    # Recover that shape without discarding the reminder.
+    if isinstance(data, dict) and {"user_id", "reason", "remind_at"}.issubset(data):
+        data.setdefault("attempts", 0)
+        reminders = [data]
+        save_reminders(reminders)
+        return reminders
 
-            if isinstance(data, list):
-                return data
-
-            raise ValueError("reminders.json must contain a JSON list")
-
-    except json.JSONDecodeError:
-        print("Error: reminders.json contains invalid JSON!")
-        raise
+    raise ValueError("reminders.json must contain a JSON list")
 
 
 # Loads server economy data from JSON
 def load_economy():
     try:
-        with open("database/economy.json", "r") as file:
-            economy = json.load(file)
+        economy = _load_json(ECONOMY_FILE, {})
+        if not isinstance(economy, dict):
+            raise ValueError("economy.json must contain a JSON object")
         return economy
 
     except FileNotFoundError:
@@ -66,8 +94,7 @@ def load_economy():
 
 # Saves server economy data to JSON
 def save_economy(economy):
-    with open("database/economy.json", "w") as file:
-        json.dump(economy, file, indent=4)
+    _save_json(ECONOMY_FILE, economy)
 
 # Adds coins to a member's server balance
 def add_coins(guild_id, user_id, amount):
@@ -87,8 +114,9 @@ def add_coins(guild_id, user_id, amount):
 # Loads command cooldown timestamps from JSON
 def load_cooldowns():
     try:
-        with open("database/cooldowns.json", "r") as file:
-            cooldown = json.load(file)
+        cooldown = _load_json(COOLDOWNS_FILE, {})
+        if not isinstance(cooldown, dict):
+            raise ValueError("cooldowns.json must contain a JSON object")
         return cooldown
 
     except FileNotFoundError:
@@ -97,5 +125,4 @@ def load_cooldowns():
 
 # Saves command cooldown timestamps to JSON
 def save_cooldowns(cooldowns):
-    with open("database/cooldowns.json", "w") as file:
-        json.dump(cooldowns, file, indent=4)
+    _save_json(COOLDOWNS_FILE, cooldowns)

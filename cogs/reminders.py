@@ -105,16 +105,12 @@ class Reminders(commands.Cog):
 
     @commands.hybrid_command(name="delete_reminder", description="Deletes one of your reminders")
     async def delete_reminder(self, ctx, *, reason: str):
-        await ctx.send("Delete reminder command is working!") 
-        
         reminders = load_reminders()
         matching_reminders = [
-        
-        reminder for reminder in reminders
-        
-        if str(reminder["user_id"]) == str(ctx.author.id)
-        and reminder["reason"].casefold() == reason.strip().casefold()
-    ]
+            reminder for reminder in reminders
+            if str(reminder.get("user_id")) == str(ctx.author.id)
+            and reminder.get("reason", "").casefold() == reason.strip().casefold()
+        ]
         if not matching_reminders:
             return await ctx.send("Reminder not found!")
 
@@ -122,9 +118,7 @@ class Reminders(commands.Cog):
             return await ctx.send(
                 "Make your reminder more unique,\n"
                 "some of them are the same.")
-            
-        await ctx.send(f"Reminder deleted: {reason}")
-            
-        reminders.remove(matching_reminders[0])
 
-        save_reminders(matching_reminders[0])
+        reminders.remove(matching_reminders[0])
+        save_reminders(reminders)
+        await ctx.send(f"Reminder deleted: {reason}")

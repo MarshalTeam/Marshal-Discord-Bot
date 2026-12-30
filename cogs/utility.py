@@ -47,7 +47,8 @@ class Utility(commands.Cog):
             "**m!calc <number> <sign> <number>** - Calculates numbers.\n"
             "**m!roast <member_roasting> <member_roasted>** - Roasts people.\n\n"
             "__Utility__:\n"
-            "\n**m!remind <time> <reason** - Reminds you after chosen time"
+            "\n**m!remind <time> <reason>** - Reminds you after chosen time."
+            "**m!delete_reminder <reason>** - Deletes one of your reminders.\n"
         )
 
         embed = discord.Embed(
