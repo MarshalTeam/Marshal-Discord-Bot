@@ -240,3 +240,41 @@ class Economy(commands.Cog):
         view.on_timeout = on_timeout
 
         message = await ctx.send(embed=embed, view=view)
+        
+    @commands.hybrid_command(name="balance", description="Shows your or another user's balance.")
+    @commands.guild_only()
+    async def balance(self, ctx, member: discord.Member = None):
+        
+
+        if member is None:
+            member = ctx.author
+            
+        economy = load_economy()
+        guild_id = str(ctx.guild.id)
+        user_id = str(member.id)
+
+        server_economy = economy.get(guild_id, {})
+        coins = server_economy.get(user_id, 0)
+        
+        
+        embed = discord.Embed(
+            title="Wallet",
+            color=discord.Color(0x5A5A5A)
+        )
+
+        embed.add_field(
+            name="Account",
+            value=member.display_name,
+            inline=False
+        )
+
+        embed.add_field(
+            name="Balance",
+            value=f"**{coins:,} coins**",
+            inline=False
+        )
+
+        embed.set_thumbnail(url=member.display_avatar.url)
+        embed.set_footer(text="Marshal • Server Economy")
+
+        await ctx.send(embed=embed)
