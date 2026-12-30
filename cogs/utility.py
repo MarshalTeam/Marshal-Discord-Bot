@@ -33,22 +33,32 @@ class Utility(commands.Cog):
     @commands.hybrid_command(name="help", description="Shows the list of commands")
     async def help(self, ctx):
         help_text = (
-            "__General Commands__:\n"
-            "\n**m!version** - Displays the bot version.\n"
-            "**m!help** - Shows the list of commands (You are in it now).\n"
-            "**m!links** - Shows every link related to the bot.\n\n"
-            "__Moderation__:\n"
-            "\n**m!mute <member> <time> <reason>** - Mutes chosen member.\n"
-            "**m!unmute <member> <reason>** - Unmutes chosen muted member.\n"
-            "**m!warn <member> <reason>** - Warns chosen member.\n"
-            "**m!warns <member>** - Checks every warn of chosen member.\n\n"
-            "__Fun__:\n"
-            "\n**m!dice <max number>** - Chooses random number from 1 to chosen number."
-            "**m!calc <number> <sign> <number>** - Calculates numbers.\n"
-            "**m!roast <member_roasting> <member_roasted>** - Roasts people.\n\n"
-            "__Utility__:\n"
-            "\n**m!remind <time> <reason>** - Reminds you after chosen time.\n"
-            "**m!delete_reminder <reason>** - Deletes one of your reminders."
+            "__General Commands__:\n\n"
+            "**m!version** - Displays the bot version.\n"
+            "**m!help** - Shows the list of commands.\n"
+            "**m!links** - Shows useful links related to Marshal.\n\n"
+
+            "__Moderation__:\n\n"
+            "**m!mute <member> <time> <reason>** - Mutes a member.\n"
+            "**m!unmute <member> <reason>** - Unmutes a member.\n"
+            "**m!warn <member> <reason>** - Warns a member.\n"
+            "**m!warns <member>** - Displays a member's warnings.\n\n"
+
+            "__Fun__:\n\n"
+            "**m!dice <max number>** - Rolls a random number.\n"
+            "**m!roast <member_roasting> <member_roasted>** - Roasts members.\n\n"
+
+            "__Utility__:\n\n"
+            "**m!calc <number> <sign> <number>** - Performs calculations.\n"
+            "**m!remind <time> <reason>** - Sets a reminder.\n"
+            "**m!delete_reminder <reason>** - Deletes a reminder.\n"
+            "**m!avatar <member>** - Displays a user's avatar.\n\n"
+
+            "__Economy__:\n\n"
+            "**m!cook** - Cooks food and earns coins.\n"
+            "**m!donate <member> <amount>** - Transfers coins to another member.\n"
+            "**m!balance <member>** - Displays a user's balance.\n"
+            "**m!leaderboard** - Shows the server economy leaderboard."
         )
 
         embed = discord.Embed(
@@ -86,3 +96,13 @@ class Utility(commands.Cog):
         )
         embed.set_footer(text=f"Marshal - Links", icon_url=self.bot.user.display_avatar.url)
         await ctx.send(embed=embed)
+        
+    @commands.hybrid_command(name="avatar", description="Shows your or another user's avatar.")
+    async def avatar(self, ctx, member: discord.Member = None):
+        
+        if member is None:
+            member = ctx.author
+            
+        avatar_url = member.display_avatar.url
+        
+        await ctx.send(avatar_url)
