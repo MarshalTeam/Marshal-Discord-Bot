@@ -46,6 +46,7 @@ class Utility(commands.Cog):
 
             "__Fun__:\n\n"
             "**m!dice <max number>** - Rolls a random number.\n"
+            "**m!coinflip** - Flips a coin (Heads or Tails).\n"
             "**m!roast <member_roasting> <member_roasted>** - Roasts members.\n\n"
 
             "__Utility__:\n\n"
@@ -58,6 +59,7 @@ class Utility(commands.Cog):
             "**m!cook** - Cooks food and earns coins.\n"
             "**m!donate <member> <amount>** - Transfers coins to another member.\n"
             "**m!balance <member>** - Displays a user's balance.\n"
+            "**m!daily** - Gives you a daily reward.\n"
             "**m!leaderboard** - Shows the server economy leaderboard."
         )
 
