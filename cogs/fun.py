@@ -64,7 +64,6 @@ class Fun(commands.Cog):
             return await ctx.send("Use +, -, * or / as the operation.")
 
         await ctx.send(str(result))
-    
     @commands.hybrid_command(name="roast", description="Roasts the chosen person.")
     async def roast(self, ctx, member_a: discord.Member, member_b: discord.Member):
         

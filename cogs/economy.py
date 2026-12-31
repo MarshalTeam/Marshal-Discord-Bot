@@ -42,8 +42,16 @@ class Economy(commands.Cog):
             saved_cooldown_end = cooldowns[guild_id][user_id]
 
             if current_time < saved_cooldown_end:
-                remaining_time = saved_cooldown_end - current_time
-                await ctx.send(f"You must wait {int(remaining_time)} seconds to use this command again!")
+                
+                embed = discord.Embed(
+                    title="Cooking Cooldown",
+                    description=f"You can cook again <t:{int(saved_cooldown_end)}:R>.",
+                    color=discord.Color(0x5A5A5A)
+                )
+                embed.set_footer(text="Marshal • Economy")
+                    
+                
+                await ctx.send(embed=embed)
                 return
 
         product = random.choice(list(PRODUCTS_TO_COOK.keys()))
@@ -56,19 +64,41 @@ class Economy(commands.Cog):
         cooldowns[guild_id][user_id] = cooldown_end
         save_cooldowns(cooldowns)
 
-        message = await ctx.send(
-            f"**Cooking {product}...**"
+        embed = discord.Embed(
+            title="Cooking...",
+            description=f"You are preparing a **{product}**.",
+            color=discord.Color(0x5A5A5A)
         )
+
+        embed.set_footer(text="Marshal • Economy")
+
+        message = await ctx.send(embed=embed)
 
         await asyncio.sleep(3)
 
         add_coins(guild_id, ctx.author.id, reward)
 
-        await message.edit(content=(
-            f" **Cooking completed!**\n"
-            f"You cooked: **{product}**\n"
-            f"You earned: **{reward} coins**"
-        ))
+        embed = discord.Embed(
+            title="Cooking completed!",
+            description=f"You successfully prepared a **{product}**.",
+            color=discord.Color(0x5A5A5A)
+        )
+
+        embed.add_field(
+            name="Reward",
+            value=f"**+{reward} coins**",
+            inline=True
+        )
+
+        embed.add_field(
+            name="Cooldown",
+            value=f"{cooldown} minutes",
+            inline=True
+        )
+
+        embed.set_footer(text="Marshal • Economy")
+
+        await message.edit(embed=embed)
 
     # Transfers coins to another server member
     @commands.hybrid_command(name="donate", description="Donate coins to another user")
@@ -103,7 +133,31 @@ class Economy(commands.Cog):
         economy[guild_id][receiver_id] += amount
         save_economy(economy)
 
-        await ctx.send(f"Successfully donated **{amount} coins** to {member.mention}!")
+        embed = discord.Embed(
+            title="Transfer Completed!",
+            description="The coins have been successfully transferred.",
+            color=discord.Color(0x5A5A5A)
+        )
+        embed.add_field(
+            name="Sender",
+            value=ctx.author.mention,
+            inline=True
+        )
+        
+        embed.add_field(
+            name="Receiver",
+            value=member.mention,
+            inline=True
+        )
+        coin_text = "coin" if amount == 1 else "coins"
+        
+        embed.add_field(
+            name="Amount",
+            value=f"**{amount:,} {coin_text}**",
+            inline=False
+        )
+        embed.set_footer(text="Marshal • Economy")
+        await ctx.send(embed=embed)
 
 
     # Displays member balances with interactive pages
