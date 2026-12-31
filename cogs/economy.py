@@ -2,7 +2,9 @@ import asyncio
 import math
 import random
 import time
-
+from pathlib import Path
+from datetime import datetime
+from zoneinfo import ZoneInfo
 import discord
 from discord.ext import commands
 
@@ -276,6 +278,62 @@ class Economy(commands.Cog):
         )
 
         embed.set_thumbnail(url=member.display_avatar.url)
+        embed.set_footer(text="Marshal • Server Economy")
+
+        await ctx.send(embed=embed)
+
+    @commands.hybrid_command(name="daily", description="Claims your daily coin reward.")
+    @commands.guild_only()
+    async def daily(self, ctx):
+
+        REWARD = 100
+        COOLDOWN = 86400 # 24 hours in seconds
+
+        cooldowns = load_cooldowns()
+
+        user_id = str(ctx.author.id)
+        guild_id = str(ctx.guild.id)
+
+        current_time = time.time()
+
+        if guild_id not in cooldowns:
+            cooldowns[guild_id] = {}
+
+        if user_id in cooldowns[guild_id]:
+            cooldown_end = cooldowns[guild_id][user_id]
+
+            if current_time < cooldown_end:
+                remaining_time = int(cooldown_end - current_time)
+
+                hours = remaining_time // 3600
+                minutes = (remaining_time % 3600) // 60
+                seconds = remaining_time % 60
+
+                await ctx.send(
+                    f"You have already claimed your daily reward!\n"
+                    f"Come back in **{hours}h {minutes}m {seconds}s**."
+                )
+                return
+
+        # Add coins to the user's account
+        add_coins(guild_id, ctx.author.id, REWARD)
+
+        # Save the new cooldown
+        cooldowns[guild_id][user_id] = current_time + COOLDOWN
+        save_cooldowns(cooldowns)
+
+        # Create reward embed
+        embed = discord.Embed(
+            title="Daily Reward",
+            description=(
+                f"Congratulations {ctx.author.mention}!\n\n"
+                f"You received **{REWARD} coins**!\n\n"
+                f"Come back tomorrow for another reward!"
+            ),
+            color=discord.Color(0x5A5A5A)
+        )
+
+        embed.set_thumbnail(url=ctx.author.display_avatar.url)
         embed.set_footer(text="Marshal • Server Economy")
 
         await ctx.send(embed=embed)

@@ -1,6 +1,10 @@
 import random
 import discord
 from discord.ext import commands
+import asyncio
+from pathlib import Path
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 
 # Adds two numbers
@@ -98,4 +102,20 @@ class Fun(commands.Cog):
         chosen_b = random.choice(answers_b)
         await ctx.send(f'{member_a.mention} says "{chosen_a}" to {member_b.mention} because they {chosen_b}.')
 
+    @commands.hybrid_command(name="coinflip", description="Flips a coin (Heads or Tails).")
+    async def coinflip(self, ctx):
+        
+        
+        
+        coinflips = [
+            "Heads.",
+            "Tails."
+        ]
+
+        message = await ctx.send("🪙 Flipping coin...")
+
+        await asyncio.sleep(1)
+        
+        chosen = random.choice(coinflips)
+        await ctx.send(f"{chosen}")
 
