@@ -37,9 +37,12 @@ class Economy(commands.Cog):
 
         if guild_id not in cooldowns:
             cooldowns[guild_id] = {}
+            
+        if user_id not in cooldowns[guild_id]:
+            cooldowns[guild_id][user_id] = {}   
 
-        if user_id in cooldowns[guild_id]:
-            saved_cooldown_end = cooldowns[guild_id][user_id]
+        if "cook" in cooldowns[guild_id][user_id]:
+            saved_cooldown_end = cooldowns[guild_id][user_id]["cook"]
 
             if current_time < saved_cooldown_end:
                 
@@ -61,7 +64,7 @@ class Economy(commands.Cog):
         cooldown_seconds = cooldown * 60
         cooldown_end = current_time + cooldown_seconds
 
-        cooldowns[guild_id][user_id] = cooldown_end
+        cooldowns[guild_id][user_id]["cook"] = cooldown_end
         save_cooldowns(cooldowns)
 
         embed = discord.Embed(
@@ -340,6 +343,7 @@ class Economy(commands.Cog):
     @commands.guild_only()
     async def daily(self, ctx):
 
+        
         REWARD = 100
         COOLDOWN = 86400 # 24 hours in seconds
 
@@ -352,9 +356,12 @@ class Economy(commands.Cog):
 
         if guild_id not in cooldowns:
             cooldowns[guild_id] = {}
+            
+        if user_id not in cooldowns[guild_id]:
+            cooldowns[guild_id][user_id] = {}
 
-        if user_id in cooldowns[guild_id]:
-            cooldown_end = cooldowns[guild_id][user_id]
+        if "daily" in cooldowns[guild_id][user_id]:
+            cooldown_end = cooldowns[guild_id][user_id]["daily"]
 
             if current_time < cooldown_end:
                 remaining_time = int(cooldown_end - current_time)
@@ -373,7 +380,7 @@ class Economy(commands.Cog):
         add_coins(guild_id, ctx.author.id, REWARD)
 
         # Save the new cooldown
-        cooldowns[guild_id][user_id] = current_time + COOLDOWN
+        cooldowns[guild_id][user_id]["daily"] = current_time + COOLDOWN
         save_cooldowns(cooldowns)
 
         # Create reward embed
