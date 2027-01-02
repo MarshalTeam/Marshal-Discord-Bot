@@ -38,13 +38,8 @@ class Fun(commands.Cog):
 
         number = random.randint(1, max_number)
         await ctx.send(str(number))
-
-    # Reports invalid dice arguments
-    @dice.error
-    async def dice_error(self, ctx, error):
-        if isinstance(error, commands.BadArgument):
-            await ctx.send("Please type a valid number.")
-
+    
+    
     # Calculates a result using the selected operator
     @commands.hybrid_command(name="calc", description="Do some basic math calculations")
     async def calc(self, ctx, first_number: float, operation: str, second_number: float):

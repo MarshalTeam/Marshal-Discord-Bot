@@ -15,17 +15,10 @@ class Moderation(commands.Cog):
     # Applies a timeout to a member
     @commands.hybrid_command(name="mute", description="Mute members.")
     @commands.guild_only()
+    @commands.has_permissions(moderate_members=True)
+    @commands.bot_has_permissions(moderate_members=True)
     async def mute(self, ctx: commands.Context, member: discord.Member, duration: str, reason: str = "No reason provided."):
-        if not ctx.author.guild_permissions.moderate_members:
-            embed = discord.Embed(
-                title="🔴 Missing Permissions",
-                description="You are not allowed to use this command.",
-                color=discord.Color(0xDD2E44)
-            )
-            embed.set_footer(text="Marshal - Invalid Command", icon_url=self.bot.user.display_avatar.url)
-            await ctx.send(embed=embed)
-            return
-
+    
         if member.top_role >= ctx.me.top_role:
             embed = discord.Embed(
                 title="🔴 Punishment not applied",
@@ -37,7 +30,9 @@ class Moderation(commands.Cog):
 
         match = re.fullmatch(r"(\d+)([smhd])", duration.casefold())
         if not match:
-            return await ctx.send("Use 's' for seconds, 'm' for minutes, 'h' for hours, or 'd' for days!")
+            raise commands.BadArgument(
+            "Use 's' for seconds, 'm' for minutes, 'h' for hours, or 'd' for days!"
+            )
 
         amount = int(match.group(1))
         unit = match.group(2)

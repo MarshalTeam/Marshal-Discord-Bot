@@ -76,20 +76,96 @@ async def on_ready():
 # Handles command errors and reports unknown commands
 @bot.event
 async def on_command_error(ctx, error):
-    error_text = (
-        f"There's no command called `{ctx.invoked_with}`"
-    )
+
     if isinstance(error, commands.CommandNotFound):
-        embed = discord.Embed(
-            title="🔴 Invalid Command",
-            description=error_text,
-            color=discord.Color.brand_red()
+        title = "Invalid Command"
+        description = (
+            f"There's no command called `{ctx.invoked_with}`.\n"
+            "Use `m!help` to see available commands."
         )
-        embed.set_footer(text="Marshal - Invalid Command", icon_url=bot.user.display_avatar.url)
-        await ctx.send(embed=embed)
+
+    elif isinstance(error, commands.MissingRequiredArgument):
+        title = "Missing Argument"
+        description = f"Missing required argument: `{error.param.name}`."
+
+    elif isinstance(error, commands.BadArgument):
+        title = "Invalid Argument"
+
+        if isinstance(error, commands.BadBoolArgument):
+            description = "Please provide a valid true or false value."
+
+        elif isinstance(error, commands.MemberNotFound):
+            description = "The specified server member could not be found."
+
+        elif isinstance(error, commands.UserNotFound):
+            description = "The specified user could not be found."
+
+        elif isinstance(error, commands.BadColourArgument):
+            description = "Please provide a valid color."
+
+        elif str(error).startswith('Converting to "int"'):
+            description = "Please enter a valid whole number."
+
+        elif str(error).startswith('Converting to "float"'):
+            description = "Please enter a valid number."
+
+        else:
+            description = str(error)
+
+    elif isinstance(error, commands.TooManyArguments):
+        title = "Too Many Arguments"
+        description = "You provided too many arguments."
+
+    elif isinstance(error, commands.MissingPermissions):
+        title = "Missing Permissions"
+        permissions = ", ".join(error.missing_permissions)
+        description = f"You need the following permissions:\n`{permissions}`"
+
+    elif isinstance(error, commands.BotMissingPermissions):
+        title = "Missing Bot Permissions"
+        permissions = ", ".join(error.missing_permissions)
+        description = f"I need the following permissions:\n`{permissions}`"
+
+    elif isinstance(error, commands.NoPrivateMessage):
+        title = "Server Only"
+        description = "This command can only be used in a server."
+
+    elif isinstance(error, commands.PrivateMessageOnly):
+        title = "DM Only"
+        description = "This command can only be used in direct messages."
+
+    elif isinstance(error, commands.CommandOnCooldown):
+        title = "Command on Cooldown"
+        description = f"Try again in **{error.retry_after:.1f} seconds**."
+
+    elif isinstance(error, commands.DisabledCommand):
+        title = "Command Disabled"
+        description = "This command is currently disabled."
+
+    elif isinstance(error, commands.CheckFailure):
+        title = "Access Denied"
+        description = "You cannot use this command."
 
     else:
         print(f"Error: {error}")
+        title = "Unexpected Error"
+        description = (
+            "Something went wrong while executing this command. "
+            "Please report this issue to the support team."
+        )
+
+    embed = discord.Embed(
+        title=title,
+        description=description,
+        color=discord.Color.brand_red()
+    )
+
+    embed.set_footer(
+        text="Marshal • Command Error",
+        icon_url=bot.user.display_avatar.url
+    )
+
+    await ctx.send(embed=embed)
 
 
 # Responds to direct mentions and processes prefix commands
@@ -106,7 +182,7 @@ async def on_message(message):
         " Use `m!help` to see my commands and `m!links` for links."
 
     )
-    if bot.user in message.mentions and message.reference is None:
+    if message.content.strip() in (f"<@{bot.user.id}>", f"<@!{bot.user.id}>") and message.reference is None:
         embed = discord.Embed(
             title="",
             description=text_idk,
